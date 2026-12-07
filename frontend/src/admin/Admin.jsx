@@ -1,6 +1,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+import { IS_DEMO, DEMO_LOGIN, appPath, toApp } from "../demoApi.js";
+
 const API_URL = "http://localhost:5000";
 const STATUSES = ["New", "Contacted", "Qualified", "Converted", "Rejected"];
 
@@ -16,7 +18,7 @@ function Admin() {
   const [filter, setFilter] = useState("All");
   const [selectedLead, setSelectedLead] = useState(null);
 
-  const isDashboard = window.location.pathname === "/admin/dashboard";
+  const isDashboard = appPath() === "/admin/dashboard";
 
   const fetchLeads = async (authToken) => {
     try {
@@ -31,7 +33,7 @@ function Admin() {
       if (response.status === 401 || response.status === 403) {
         localStorage.removeItem("adminToken");
         setToken("");
-        window.location.href = "/admin";
+        window.location.href = toApp("/admin");
         return;
       }
 
@@ -68,7 +70,7 @@ function Admin() {
 
       localStorage.setItem("adminToken", result.token);
       setToken(result.token);
-      window.location.href = "/admin/dashboard";
+      window.location.href = toApp("/admin/dashboard");
     } catch (err) {
       setError(err.message === "Failed to fetch" ? "Backend server is not running." : err.message);
     } finally {
@@ -157,7 +159,7 @@ function Admin() {
 
   const logout = () => {
     localStorage.removeItem("adminToken");
-    window.location.href = "/admin";
+    window.location.href = toApp("/admin");
   };
 
   if (!isDashboard || !token) {
@@ -169,13 +171,19 @@ function Admin() {
           <p className="admin-label">ADMIN PORTAL</p>
           <h1>Welcome back</h1>
           <p className="description">Sign in to manage your project inquiries.</p>
+          {IS_DEMO && (
+            <p className="description" style={{border:"1px dashed currentColor",borderRadius:10,padding:"10px 12px"}}>
+              Live demo login: <b>{DEMO_LOGIN.email}</b> / <b>{DEMO_LOGIN.password}</b>{" "}
+              <button type="button" onClick={() => { setEmail(DEMO_LOGIN.email); setPassword(DEMO_LOGIN.password); }} style={{marginLeft:6,cursor:"pointer"}}>Fill in</button>
+            </p>
+          )}
           <label>Email Address</label>
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="admin@cynbit.com" required />
           <label>Password</label>
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" required />
           {error && <p className="error">{error}</p>}
           <button type="submit" disabled={loading}>{loading ? "Signing in..." : "Sign In →"}</button>
-          <a href="/" className="back-link">← Back to website</a>
+          <a href={toApp("/")} className="back-link">← Back to website</a>
         </form>
       </div>
     );

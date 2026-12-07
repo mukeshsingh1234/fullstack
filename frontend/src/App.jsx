@@ -2,6 +2,7 @@
 import { useState } from "react";
 import "./App.css";
 import Admin from "./admin/Admin.jsx";
+import { IS_DEMO, appPath, toApp } from "./demoApi.js";
 
 const services = [
   { number: "01", title: "Web Development", desc: "Modern, scalable and high-performance websites built for your business.", icon: "⌘" },
@@ -11,7 +12,7 @@ const services = [
 ];
 
 function App() {
-  const path = window.location.pathname;
+  const path = appPath();
 
   // Admin login and dashboard routes
   if (path === "/admin" || path === "/admin/dashboard") {
@@ -316,9 +317,16 @@ function App() {
         </div>
         <div className="footer-bottom">
           <span>© 2026 CYNBIT. ALL RIGHTS RESERVED.</span>
+          <a href={toApp("/admin")}>ADMIN DASHBOARD →</a>
           <span>DESIGNED FOR WHAT'S NEXT.</span>
         </div>
       </footer>
+
+      {IS_DEMO && (
+        <a href={toApp("/admin")} style={{position:"fixed",right:20,bottom:20,zIndex:50,padding:"12px 18px",borderRadius:999,background:"#111",color:"#fff",border:"1px solid #444",fontSize:14,textDecoration:"none",boxShadow:"0 8px 24px rgba(0,0,0,.3)"}}>
+          Live demo · Open admin dashboard →
+        </a>
+      )}
     </div>
   );
 }
